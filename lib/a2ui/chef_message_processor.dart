@@ -88,29 +88,13 @@ class ChefMessageProcessor {
   }
 
   void updateIngredientsDataModel(List<IngredientItem> ingredients) {
-    if (mainSurface == null) return;
-    _processor.processMessages(
-      UpdateDataModelMessage(
-        version: _wireVersion,
-        surfaceId: mainSurfaceId,
-        path: '/ingredients',
-        value: ingredients.map((e) => e.toJson()).toList(),
-      ),
-    );
+    // TODO(workshop-step-3): Send `UpdateDataModelMessage` on path '/ingredients'
+    // for `mainSurfaceId` so checkboxes toggle in-place.
   }
 
   void renderCookingStep({required String recipeTitle, required RecipeStepData step}) {
-    removeSpotlightIfAny();
-    _upsertSingleComponent(
-      surfaceId: mainSurfaceId,
-      component: const {
-        'id': 'active_step_card',
-        'component': 'CookingStepCard',
-        'recipeTitle': {'@path': '/recipeTitle'},
-        'step': {'@path': '/step'},
-      },
-      dataModel: {'recipeTitle': recipeTitle, 'step': step.toJson()},
-    );
+    // TODO(workshop-step-3): Call `removeSpotlightIfAny()` and upsert
+    // `CookingStepCard` onto `mainSurfaceId` via `_upsertSingleComponent(...)`.
   }
 
   void renderTechniqueSpotlight({
@@ -118,29 +102,13 @@ class ChefMessageProcessor {
     required int pausedStepNumber,
     required String pausedStepTitle,
   }) {
-    _upsertSingleComponent(
-      surfaceId: spotlightSurfaceId,
-      component: const {
-        'id': 'technique_spotlight_card',
-        'component': 'TechniqueSpotlightCard',
-        'spotlight': {'@path': '/spotlight'},
-        'pausedStepNumber': {'@path': '/pausedStepNumber'},
-        'pausedStepTitle': {'@path': '/pausedStepTitle'},
-      },
-      dataModel: {
-        'spotlight': spotlight.toJson(),
-        'pausedStepNumber': pausedStepNumber,
-        'pausedStepTitle': pausedStepTitle,
-      },
-    );
+    // TODO(workshop-step-3): Upsert `TechniqueSpotlightCard` onto `spotlightSurfaceId`
+    // via `_upsertSingleComponent(...)` without removing `mainSurfaceId`.
   }
 
   void removeSpotlightIfAny() {
-    if (spotlightSurface == null) return;
-    _processor.processMessages(
-      DeleteSurfaceMessage(version: _wireVersion, surfaceId: spotlightSurfaceId),
-    );
-    _bumpSurfaceVersion();
+    // TODO(workshop-step-3): If `spotlightSurface != null`, send
+    // `DeleteSurfaceMessage` for `spotlightSurfaceId` and call `_bumpSurfaceVersion()`.
   }
 
   void renderRecipeCompleted({

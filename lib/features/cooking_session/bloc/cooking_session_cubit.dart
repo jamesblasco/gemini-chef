@@ -175,7 +175,8 @@ class CookingSessionCubit extends Cubit<CookingSessionState> {
         : (state.activeRecipeTitle.isNotEmpty ? state.activeRecipeTitle : 'Chef Gemini Recipe');
 
     _imageService.preloadImage(step.imageQuery, category: 'food');
-    _messageProcessor.renderCookingStep(recipeTitle: title, step: step);
+    // TODO(workshop-step-3): Move `CookingStepCard` into A2UI by calling:
+    // `_messageProcessor.renderCookingStep(recipeTitle: title, step: step);`
     emit(
       state.copyWith(
         phase: CookingPhase.cookingStep,

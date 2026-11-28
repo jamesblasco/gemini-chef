@@ -64,12 +64,9 @@ class LiveAiService {
         ),
         tools: [
           Tool.functionDeclarations([
-            showRecipeIdeas,
-            showIngredients,
             showRecipeStep,
-            answerCulinaryQuestion,
-            returnToRecipe,
-            finishRecipe,
+            // TODO(workshop-step-3): Register the remaining 5 tools (`showRecipeIdeas`,
+            // `showIngredients`, `answerCulinaryQuestion`, `returnToRecipe`, `finishRecipe`).
           ]),
           // TODO(workshop-step-4): Attach `Tool.googleSearch()` for live web grounding.
         ],
@@ -194,10 +191,10 @@ class LiveAiService {
   }
 }
 
+// TODO(workshop-step-3): Update `_initialGreetingPrompt` to silently call
+// `show_recipe_ideas` on startup so the A2UI recipe carousel appears immediately.
 const _initialGreetingPrompt =
     'The user just pressed the play button to start cooking! '
-    'First, silently call `show_recipe_ideas` with 3 or 4 inspiring '
-    'dishes so the cards appear on screen immediately. '
-    'Then, once you receive the tool response, greet the user warmly in '
-    'English with a Portuguese accent ("Olá!") and ask what they want to '
-    'cook today.';
+    'Greet the user warmly in English with a Portuguese accent ("Olá!"), '
+    'ask what they want to cook today, and offer to guide them step by step '
+    'using `show_recipe_step`.';
