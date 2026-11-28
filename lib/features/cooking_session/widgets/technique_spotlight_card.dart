@@ -78,10 +78,7 @@ class TechniqueSpotlightCard extends StatelessWidget {
                   style: textTheme.bodyMedium?.copyWith(color: colors.onPrimaryContainer),
                 ),
               if (data.comparisonWithAlternatives.isNotEmpty)
-                Text(
-                  'Comparison: ${data.comparisonWithAlternatives}',
-                  style: textTheme.bodyMedium,
-                ),
+                Text('Comparison: ${data.comparisonWithAlternatives}', style: textTheme.bodyMedium),
               if (data.steps.isNotEmpty)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

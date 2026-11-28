@@ -104,9 +104,7 @@ class CookingSessionCubit extends Cubit<CookingSessionState> {
   void _onDisconnected(String errorMessage) {
     if (isClosed) return;
     if (state.phase == CookingPhase.completed || state.phase == CookingPhase.idle) return;
-    final fallbackPhase = _messageProcessor.mainSurface == null
-        ? CookingPhase.idle
-        : state.phase;
+    final fallbackPhase = _messageProcessor.mainSurface == null ? CookingPhase.idle : state.phase;
     emit(state.copyWith(phase: fallbackPhase, isCameraActive: false, errorMessage: errorMessage));
   }
 
@@ -118,11 +116,7 @@ class CookingSessionCubit extends Cubit<CookingSessionState> {
     if (isClosed) return;
     final responses = [
       for (final call in calls)
-        FunctionResponse(
-          call.name,
-          _executeSingleTool(call.name, call.args),
-          id: call.id,
-        ),
+        FunctionResponse(call.name, _executeSingleTool(call.name, call.args), id: call.id),
     ];
     await _liveAiService.sendToolResponses(responses);
   }
@@ -206,12 +200,7 @@ class CookingSessionCubit extends Cubit<CookingSessionState> {
       pausedStepNumber: state.currentStep?.stepNumber ?? 1,
       pausedStepTitle: state.currentStep?.title ?? '',
     );
-    emit(
-      state.copyWith(
-        phase: CookingPhase.techniqueSpotlight,
-        phaseBeforeSpotlight: priorPhase,
-      ),
-    );
+    emit(state.copyWith(phase: CookingPhase.techniqueSpotlight, phaseBeforeSpotlight: priorPhase));
 
     return {
       'status': 'spotlight_opened',

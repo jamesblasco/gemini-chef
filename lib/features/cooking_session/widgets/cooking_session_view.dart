@@ -58,18 +58,16 @@ class CookingSessionView extends StatelessWidget {
                           onViewIngredients: () => unawaited(
                             cubit.sendTextPrompt('What ingredients do I need for this recipe?'),
                           ),
-                          onAskTechnique: (technique) => unawaited(
-                            cubit.sendTextPrompt('Explain the technique: $technique'),
-                          ),
+                          onAskTechnique: (technique) =>
+                              unawaited(cubit.sendTextPrompt('Explain the technique: $technique')),
                           onPreviousStep: () => unawaited(
                             cubit.sendTextPrompt('Go back to step ${step.stepNumber - 1}.'),
                           ),
                           onNextStep: () => unawaited(
                             cubit.sendTextPrompt('Show me step ${step.stepNumber + 1}.'),
                           ),
-                          onFinishRecipe: () => unawaited(
-                            cubit.sendTextPrompt('I finished the last step!'),
-                          ),
+                          onFinishRecipe: () =>
+                              unawaited(cubit.sendTextPrompt('I finished the last step!')),
                         ),
                       );
                     }
@@ -107,10 +105,7 @@ class CookingSessionView extends StatelessWidget {
             ),
           ),
         ),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: const VoiceHud(),
-        ),
+        ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: const VoiceHud()),
       ],
     );
   }

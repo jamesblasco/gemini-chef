@@ -27,9 +27,7 @@ class ChefHomeScreen extends StatelessWidget {
             colors: [colors.surfaceContainerLow, colors.surfaceContainerLowest],
           ),
         ),
-        child: SafeArea(
-          child: isIdle ? const IntroView() : const CookingSessionView(),
-        ),
+        child: SafeArea(child: isIdle ? const IntroView() : const CookingSessionView()),
       ),
     );
   }

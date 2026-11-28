@@ -59,11 +59,7 @@ class FakeLiveAiService implements LiveAiService {
   @override
   Future<void> Function(List<FunctionCall> calls)? onToolCalls;
   @override
-  void Function({
-    required String message,
-    required bool returnToIdle,
-  })?
-  onError;
+  void Function({required String message, required bool returnToIdle})? onError;
   @override
   void Function(String errorMessage)? onDisconnected;
 

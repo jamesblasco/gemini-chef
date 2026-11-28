@@ -5,11 +5,7 @@ enum ResolvedImageSource { loading, aiGenerated, unavailable }
 
 /// Result of generating a culinary image with Firebase AI Logic.
 class ResolvedImage {
-  const ResolvedImage({
-    required this.query,
-    required this.source,
-    this.bytes,
-  });
+  const ResolvedImage({required this.query, required this.source, this.bytes});
 
   const ResolvedImage.loading(String query)
     : this(query: query, source: ResolvedImageSource.loading);
