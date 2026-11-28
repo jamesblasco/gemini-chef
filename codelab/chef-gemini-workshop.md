@@ -74,17 +74,11 @@ flutter --version
 
 ### 2. Save the Workshop App Check Debug Token (Once!)
 
-The workshop uses a shared Firebase project (`chef-gemini-ai-2026`) protected by **Firebase App Check**. Copy the template file and paste the UUID shared by your facilitator into `workshop.env.json` (which is gitignored so you will never accidentally commit it):
-
-```bash
-cp workshop.env.example.json workshop.env.json
-```
-
-Open `workshop.env.json` and replace the placeholder:
+The workshop uses a shared Firebase project (`chef-gemini-ai-2026`) protected by **Firebase App Check**. Create a `workshop.env.json` file in the project root (or copy `workshop.env.example.json` to `workshop.env.json` — it is gitignored so you will never accidentally commit it) and paste the temporary workshop token:
 
 ```json
 {
-  "APP_CHECK_DEBUG_TOKEN": "<PASTE_FACILITATOR_UUID_HERE>"
+  "APP_CHECK_DEBUG_TOKEN": "845c9486-59c9-46ce-a47f-aef817083d09"
 }
 ```
 

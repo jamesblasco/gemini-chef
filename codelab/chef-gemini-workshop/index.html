@@ -110,12 +110,9 @@ flutter pub get
 <pre><code language="language-bash" class="language-bash">flutter --version
 </code></pre>
 <h2 is-upgraded>2. Save the Workshop App Check Debug Token (Once!)</h2>
-<p>The workshop uses a shared Firebase project (<code>chef-gemini-ai-2026</code>) protected by <strong>Firebase App Check</strong>. Copy the template file and paste the UUID shared by your facilitator into <code>workshop.env.json</code> (which is gitignored so you will never accidentally commit it):</p>
-<pre><code language="language-bash" class="language-bash">cp workshop.env.example.json workshop.env.json
-</code></pre>
-<p>Open <code>workshop.env.json</code> and replace the placeholder:</p>
+<p>The workshop uses a shared Firebase project (<code>chef-gemini-ai-2026</code>) protected by <strong>Firebase App Check</strong>. Create a <code>workshop.env.json</code> file in the project root (or copy <code>workshop.env.example.json</code> to <code>workshop.env.json</code> — it is gitignored so you will never accidentally commit it) and paste the temporary workshop token:</p>
 <pre><code language="language-json" class="language-json">{
-  &#34;APP_CHECK_DEBUG_TOKEN&#34;: &#34;&lt;PASTE_FACILITATOR_UUID_HERE&gt;&#34;
+  &#34;APP_CHECK_DEBUG_TOKEN&#34;: &#34;845c9486-59c9-46ce-a47f-aef817083d09&#34;
 }
 </code></pre>
 <h2 is-upgraded>3. Launch Chef Gemini in Chrome</h2>
