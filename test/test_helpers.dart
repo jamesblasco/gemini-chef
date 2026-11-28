@@ -1,6 +1,5 @@
 import 'package:chef_gemini/a2ui/a2ui.dart';
 import 'package:chef_gemini/features/cooking_session/bloc/bloc.dart';
-import 'package:chef_gemini/models/cooking_state.dart';
 import 'package:chef_gemini/services/services.dart';
 import 'package:chef_gemini/theme/chef_theme.dart';
 import 'package:firebase_ai/firebase_ai.dart' show FunctionCall, FunctionResponse;
