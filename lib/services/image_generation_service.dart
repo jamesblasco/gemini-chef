@@ -1,7 +1,10 @@
 import 'dart:async';
+// ignore: unused_import
 import 'dart:developer' as dev;
 
+// ignore: unused_import
 import 'package:firebase_ai/firebase_ai.dart';
+// ignore: unused_import
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
@@ -12,7 +15,9 @@ class ImageGenerationService {
 
   final String imageModelName;
   final Map<String, Future<Uint8List?>> _cache = {};
+  // ignore: unused_field
   GenerativeModel? _model;
+  // ignore: unused_field, prefer_final_fields
   bool _quotaExhausted = false;
 
   /// Returns a cached [Future] of PNG/JPEG bytes for [query], starting
@@ -53,33 +58,12 @@ class ImageGenerationService {
   }
 
   Future<Uint8List?> _generate(String query, {required String category}) async {
-    if (_quotaExhausted || Firebase.apps.isEmpty) return null;
-
-    _model ??= FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(
-      model: imageModelName,
-      generationConfig: GenerationConfig(
-        responseModalities: [ResponseModalities.image, ResponseModalities.text],
-      ),
-    );
-
-    try {
-      final prompt = buildImagePrompt(query, category: category);
-      final response = await _model!.generateContent([Content.text(prompt)]);
-      final part = response.inlineDataParts
-          .where((p) => p.mimeType.startsWith('image/'))
-          .firstOrNull;
-      return (part != null && part.bytes.isNotEmpty) ? part.bytes : null;
-    } catch (e, st) {
-      final msg = e.toString();
-      if (msg.contains('limit: 0') ||
-          msg.contains('RESOURCE_EXHAUSTED') ||
-          msg.contains('quota') ||
-          msg.contains('no longer available')) {
-        _quotaExhausted = true;
-      }
-      dev.log('AI image generation failed for "$query"', error: e, stackTrace: st);
-      return null;
-    }
+    // TODO(workshop-step-5): Lazily initialize `_model` via
+    // `FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(...)`
+    // with `responseModalities: [ResponseModalities.image, ResponseModalities.text]`,
+    // call `_model!.generateContent([Content.text(buildImagePrompt(query, category: category))])`,
+    // and return the first `image/*` `InlineDataPart` bytes (guarding against quota errors).
+    return null;
   }
 
   void dispose() => _cache.clear();
