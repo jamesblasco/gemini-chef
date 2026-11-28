@@ -71,7 +71,7 @@ class LiveAiService {
             returnToRecipe,
             finishRecipe,
           ]),
-          Tool.googleSearch(),
+          // TODO(workshop-step-4): Attach `Tool.googleSearch()` for live web grounding.
         ],
         systemInstruction: Content.system(kChefSystemPrompt),
       );
@@ -147,18 +147,10 @@ class LiveAiService {
       return null;
     }
 
-    final errorMessage = await camera.start(
-      onFrameCaptured: (bytes) async {
-        await _session?.sendVideoRealtime(InlineDataPart('image/jpeg', bytes));
-      },
-    );
-    if (errorMessage != null) return errorMessage;
-
-    final session = _session;
-    if (session != null) {
-      unawaited(session.sendTextRealtime(_cameraEnabledPrompt));
-    }
-    return null;
+    // TODO(workshop-step-4): Start `camera.start(onFrameCaptured: ...)` and stream
+    // JPEG frames with `sendVideoRealtime(InlineDataPart('image/jpeg', bytes))`,
+    // then send a text prompt telling Chef Gemini the camera is active.
+    return 'Camera vision not wired yet (Step 4)';
   }
 
   Future<void> _handleServerResponse(LiveServerResponse response) async {
@@ -209,8 +201,3 @@ const _initialGreetingPrompt =
     'Then, once you receive the tool response, greet the user warmly in '
     'English with a Portuguese accent ("Olá!") and ask what they want to '
     'cook today.';
-
-const _cameraEnabledPrompt =
-    'The user just turned on their kitchen camera so you can see '
-    'their workspace, ingredients, or knife cuts. Comment on it '
-    'in English with your Portuguese accent.';
