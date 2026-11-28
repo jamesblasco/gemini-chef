@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 340" width="1040" height="340" role="img" aria-label="A2UI Dual Stacked Surfaces Diagram">
+  <defs>
+    <linearGradient id="bgDual" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B14"/>
+      <stop offset="100%" stop-color="#10192D"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <rect width="1040" height="340" rx="22" fill="url(#bgDual)" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="1.5"/>
+
+  <text x="34" y="42" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">A2UI v1.0 Dual Surfaces — Zero Context Loss During Questions</text>
+  <text x="34" y="64" fill="#8C9BB5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13">Asking a culinary question stacks spotlight_surface on top while main_recipe_surface preserves your active step underneath</text>
+
+  <!-- Main Surface Card (Background Layer) -->
+  <g filter="url(#cardShadow)">
+    <rect x="44" y="96" width="460" height="210" rx="18" fill="#131D34" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="1.5"/>
+    <rect x="64" y="114" width="186" height="26" rx="13" fill="#1E3A5F"/>
+    <text x="157" y="131" text-anchor="middle" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="600">main_recipe_surface</text>
+    <text x="64" y="172" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Step 2 of 5: Caramelize the Onions</text>
+    <text x="64" y="198" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13">Cook sliced onions gently in olive oil until golden.</text>
+    <!-- Preserved Step State Strip -->
+    <rect x="64" y="220" width="320" height="40" rx="10" fill="#1E293B" stroke="#60A5FA" stroke-opacity="0.45"/>
+    <circle cx="84" cy="240" r="5" fill="#34D399"/>
+    <text x="100" y="244" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">CookingStepCard preserved underneath</text>
+    <text x="64" y="288" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">Never deleted · Ingredients update in-place via /ingredients</text>
+  </g>
+
+  <!-- Stacked Spotlight Surface Card (Foreground Layer) -->
+  <g filter="url(#cardShadow)">
+    <rect x="440" y="118" width="556" height="196" rx="18" fill="#1D1610" stroke="#F37A08" stroke-opacity="0.85" stroke-width="2"/>
+    <rect x="462" y="136" width="166" height="26" rx="13" fill="#F37A08" fill-opacity="0.22"/>
+    <text x="545" y="153" text-anchor="middle" fill="#FBA43A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700">spotlight_surface</text>
+    <rect x="640" y="136" width="168" height="26" rx="13" fill="#162822"/>
+    <text x="724" y="153" text-anchor="middle" fill="#6EE7B7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">answer_culinary_question</text>
+
+    <text x="462" y="194" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Chef Spotlight: Desalting Bacalhau</text>
+    <text x="462" y="218" fill="#E2E8F0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13">Soak in cold water 24–48 h, changing water every 8 hours.</text>
+
+    <!-- Action Button -->
+    <rect x="462" y="242" width="210" height="36" rx="18" fill="#F37A08"/>
+    <text x="567" y="265" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700">Back to Step 2  →</text>
+    <text x="690" y="265" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">DeleteSurfaceMessage + voice sync</text>
+  </g>
+</svg>

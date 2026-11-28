@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "829408425757",
+    "project_id": "chef-gemini-ai-2026",
+    "storage_bucket": "chef-gemini-ai-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:829408425757:android:4195e0489dd903c29113f4",
+        "android_client_info": {
+          "package_name": "com.chefgemini.chef_gemini"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDdT_Qu0R088DwtfW4NOYotJpEI9OCCuuc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
