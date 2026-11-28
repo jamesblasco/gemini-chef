@@ -1,4 +1,4 @@
-# Step 1 — 1-on-1 Live Voice & Barge-In (10–25 min)
+# Step 1 — 1-on-1 Live Voice & Barge-In (15–30 min)
 
 **Target checkpoint branch:** `step-1-live-voice`  
 **Primary file:** `lib/services/live_ai_service.dart`
@@ -21,14 +21,14 @@ Have a real-time **1-on-1 voice conversation** with Chef Gemini using the **Gemi
    - `RealtimeInputConfig` with `ActivityDetectionConfig(startSensitivity: Sensitivity.low, endSensitivity: Sensitivity.low, prefixPaddingMS: 300, silenceDurationMS: 2000)` (ideal for noisy workshop rooms), `ActivityHandling.interrupt`, and `TurnCoverage.onlyActivity`.
 3. **Instant Local Interruption**:
    - When `LiveServerContent` arrives with `message.interrupted == true`, immediately call `await speaker.interrupt()`.
-4. **Deadlock-Free `stopSession()`**:
-   - Start `receiveSub?.cancel()` synchronously, then `await session?.close()` **before** awaiting the cancel future.
+4. **Deadlock-Free `stopSession()` (Already Pre-Wired!)**:
+   - Take a quick look at `stopSession()` in `live_ai_service.dart`: it starts `receiveSub?.cancel()` synchronously, then `await session?.close()` **before** awaiting the cancel future so `LiveSession.receive()` never deadlocks.
 
 ---
 
-## Option A — Short Manual Edit
+## Option A — Short Manual Edit (~45 lines)
 
-Open `lib/services/live_ai_service.dart` and fill in the `TODO(workshop-step-1)` markers:
+Open `lib/services/live_ai_service.dart` and fill in the two `TODO(workshop-step-1)` markers:
 
 1. In `startSession()`, create the live model (no `tools` yet!) and connect:
    ```dart
@@ -52,13 +52,24 @@ Open `lib/services/live_ai_service.dart` and fill in the `TODO(workshop-step-1)`
    );
    final session = await model.connect();
    _session = session;
-   _receiveSub = session.receive().listen(_handleServerResponse, onDone: _handleServerClosed);
+   _receiveSub = session.receive().listen(
+     _handleServerResponse,
+     onError: (Object error, StackTrace _) {
+       onError?.call(
+         message: 'Could not start Chef Gemini live session: $error',
+         returnToIdle: false,
+       );
+     },
+     onDone: _handleServerClosed,
+   );
+
    await speaker.init();
    await microphone.start((pcmBytes) {
      final activeSession = _session;
      if (activeSession == null) return;
      unawaited(activeSession.sendAudioRealtime(InlineDataPart('audio/pcm', pcmBytes)));
    });
+
    onConnected?.call();
    await session.sendTextRealtime(_initialGreetingPrompt);
    ```
@@ -66,23 +77,16 @@ Open `lib/services/live_ai_service.dart` and fill in the `TODO(workshop-step-1)`
    ```dart
    final message = response.message;
    if (message is LiveServerContent) {
-     if (message.interrupted == true) await speaker.interrupt();
-     for (final part in message.modelTurn?.parts ?? const <Part>[]) {
+     if (message.interrupted == true) {
+       await speaker.interrupt();
+     }
+     final parts = message.modelTurn?.parts ?? const <Part>[];
+     for (final part in parts) {
        if (part is InlineDataPart && part.mimeType.startsWith('audio/')) {
          speaker.enqueue(part.bytes);
        }
      }
    }
-   ```
-3. In `stopSession()`, cancel `receiveSub` synchronously, close `session` before awaiting `cancelFuture`, and stop hardware:
-   ```dart
-   final cancelFuture = receiveSub?.cancel();
-   try {
-     await session?.close();
-     await cancelFuture?.timeout(const Duration(seconds: 1));
-   } catch (_) {}
-
-   await _stopHardware();
    ```
 
 ---
@@ -94,7 +98,6 @@ Open `lib/services/live_ai_service.dart` and fill in the `TODO(workshop-step-1)`
 > 1. In `startSession()`, create a `liveGenerativeModel` via `FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true)` using `'gemini-3.8-live'`, `ResponseModalities.audio`, `SpeechConfig(voiceName: 'Aoede', languageCode: 'en-US')`, `ActivityDetectionConfig(startSensitivity: Sensitivity.low, endSensitivity: Sensitivity.low, prefixPaddingMS: 300, silenceDurationMS: 2000)`, `ActivityHandling.interrupt`, `TurnCoverage.onlyActivity`, and `systemInstruction: Content.system(kChefSystemPrompt)`.
 > 2. Connect the session, listen to `session.receive()`, initialize `speaker.init()`, stream 16kHz mic PCM chunks via `session.sendAudioRealtime(...)`, call `onConnected?.call()`, and send `_initialGreetingPrompt` via `session.sendTextRealtime(...)`.
 > 3. In `_handleServerResponse()`, handle `LiveServerContent`: call `await speaker.interrupt()` on `message.interrupted == true`, and pass `audio/*` `InlineDataPart` bytes to `speaker.enqueue(part.bytes)`.
-> 4. In `stopSession()`, cancel `receiveSub` synchronously, close `session` before awaiting `cancelFuture`, and stop hardware.
 > Run `flutter analyze` when done.
 
 ---

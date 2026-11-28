@@ -1,4 +1,4 @@
-# Step 2 — First Tool Call: Render a Cooking Step (25–42 min)
+# Step 2 — First Tool Call: Render a Cooking Step (30–45 min)
 
 **Target checkpoint branch:** `step-2-first-tool`  
 **Primary files:**

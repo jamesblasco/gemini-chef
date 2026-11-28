@@ -65,13 +65,13 @@ flutter run -d chrome --web-port=8080 --dart-define-from-file=workshop.env.json
 
 | Time | Step | Branch Checkpoint | Guide |
 |---|---|---|---|
-| 00–10 min | **Setup & Live Demo** — one-time `workshop.env.json` token, Chrome audio/mic check, starter tour | `step-0-starter` | [00 — Setup](workshop/00-setup.md) |
-| 10–25 min | **Step 1: 1-on-1 Live Voice & Barge-In** — pure voice conversation over Gemini Live API (no tools yet) | `step-1-live-voice` | [01 — Live Voice](workshop/01-live-voice.md) |
-| 25–42 min | **Step 2: First Tool Call (Render a Step)** — declare `show_recipe_step` and render `CookingStepCard` directly on screen | `step-2-first-tool` | [02 — First Tool Call](workshop/02-tool-calling.md) |
-| 42–68 min | **Step 3: Move into A2UI & Full Catalog** — move `CookingStepCard` into `ChefMessageProcessor`, plug in the other 4 components, stacked spotlight & touch sync | `step-3-a2ui` | [03 — A2UI Surfaces](workshop/03-a2ui-surfaces.md) |
-| 68–80 min | **Step 4: Live Vision & Search Grounding** — webcam JPEG frames & `Tool.googleSearch()` in Live AI | `step-4-vision-grounding` | [04 — Vision & Grounding](workshop/04-vision-and-grounding.md) |
+| 00–15 min | **Setup & Live Demo** — one-time `workshop.env.json` token, Chrome audio/mic check, starter tour | `step-0-starter` | [00 — Setup](workshop/00-setup.md) |
+| 15–30 min | **Step 1: 1-on-1 Live Voice & Barge-In** — pure voice conversation over Gemini Live API (no tools yet) | `step-1-live-voice` | [01 — Live Voice](workshop/01-live-voice.md) |
+| 30–45 min | **Step 2: First Tool Call (Render a Step)** — declare `show_recipe_step` and render `CookingStepCard` directly on screen | `step-2-first-tool` | [02 — First Tool Call](workshop/02-tool-calling.md) |
+| 45–65 min | **Step 3: Move into A2UI & Full Catalog** — derive catalog, wire dual surfaces (`main_recipe_surface` + `spotlight_surface`), and enable all 6 tools | `step-3-a2ui` | [03 — A2UI Surfaces](workshop/03-a2ui-surfaces.md) |
+| 65–78 min | **Step 4: Live Vision & Search Grounding** — webcam JPEG frames & `Tool.googleSearch()` in Live AI | `step-4-vision-grounding` | [04 — Vision & Grounding](workshop/04-vision-and-grounding.md) |
 | Bonus | **Step 5 (Bonus): AI Image Generation** — dish & ingredient photography with `gemini-3.1-flash-lite-image` | `step-5-complete` (`main`) | [05 — AI Images](workshop/05-ai-images.md) |
-| 80–90 min | **Wrap-Up & Production Tips** — App Check enforcement, anti-double-speak, latency, Q&A | `main` | — |
+| 78–90 min | **Wrap-Up, Step 5 Demo & Production Tips** — App Check enforcement, anti-double-speak, latency, Q&A | `main` | — |
 
 ---
 

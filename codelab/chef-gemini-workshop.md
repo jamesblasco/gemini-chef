@@ -28,13 +28,13 @@ You will start from a clean starter checkpoint (`step-0-starter`) where all audi
 
 | Step | Time | What you'll wire | Checkpoint Branch |
 |---|---|---|---|
-| **Step 0** | 07 min | Clone starter, save one-time App Check debug token, verify Chrome audio/mic | `step-0-starter` |
+| **Step 0** | 12 min | Clone starter, save one-time App Check debug token, verify Chrome audio/mic | `step-0-starter` |
 | **Step 1** | 15 min | **1-on-1 Live Voice & Barge-In** (`gemini-3.8-live`, 16 kHz mic, 24 kHz SoLoud, VAD) | `step-1-live-voice` |
-| **Step 2** | 17 min | **First Tool Call** (`show_recipe_step` → `CookingStepCard` directly on screen) | `step-2-first-tool` |
-| **Step 3** | 26 min | **A2UI v1.0 & Full Catalog** (5 components, stacked `spotlight_surface`, touch-to-voice sync) | `step-3-a2ui` |
-| **Step 4** | 12 min | **Live Vision & Search Grounding** (webcam JPEG frames + `Tool.googleSearch()`) | `step-4-vision-grounding` |
+| **Step 2** | 15 min | **First Tool Call** (`show_recipe_step` → `CookingStepCard` directly on screen) | `step-2-first-tool` |
+| **Step 3** | 20 min | **A2UI v1.0 & Full Catalog** (derive catalog, dual surfaces, in-place updates, all 6 tools) | `step-3-a2ui` |
+| **Step 4** | 13 min | **Live Vision & Search Grounding** (webcam JPEG frames + `Tool.googleSearch()`) | `step-4-vision-grounding` |
 | **Step 5** | Bonus | **AI Image Generation** (`gemini-3.1-flash-lite-image` food photography + cache) | `step-5-complete` (`main`) |
-| **Wrap-Up** | 10 min | Production App Check hardening, anti-double-speak, and Q&A | `main` |
+| **Wrap-Up** | 12 min | Step 5 live demo, production App Check hardening, anti-double-speak, and Q&A | `main` |
 
 ### Prerequisites
 
@@ -50,7 +50,7 @@ You will start from a clean starter checkpoint (`step-0-starter`) where all audi
 </aside>
 
 ## Step 0: Environment Setup & Starter Tour
-Duration: 07:00
+Duration: 12:00
 
 **Checkpoint branch:** `step-0-starter`
 
@@ -143,11 +143,11 @@ Traditional voice assistants chain Speech-to-Text → LLM → Text-to-Speech, ad
 1. **Limited-Use App Check Tokens** (`useLimitedUseAppCheckTokens: true`) mint single-use attestation tokens for high-value AI endpoints.
 2. **Tuned Voice Activity Detection (VAD)** (`Sensitivity.low`, `silenceDurationMS: 2000`) prevents background workshop chatter from falsely triggering turns, while `ActivityHandling.interrupt` lets you cut in naturally.
 3. **Instant Local Interruption**: when `LiveServerContent` arrives with `message.interrupted == true`, calling `await speaker.interrupt()` immediately flushes SoLoud's audio buffer so Chef Gemini stops talking in milliseconds.
-4. **Deadlock-Free Shutdown**: `LiveSession.receive()` is an `async*` generator. In `stopSession()`, you must start `receiveSub?.cancel()` synchronously and `await session?.close()` **before** awaiting the cancel future — otherwise awaiting `cancel()` first deadlocks the stream.
+4. **Deadlock-Free Shutdown (Already Pre-Wired!)**: `LiveSession.receive()` is an `async*` generator. Take a look at `stopSession()` in `live_ai_service.dart`: it starts `receiveSub?.cancel()` synchronously and awaits `session?.close()` **before** awaiting the cancel future so the stream never deadlocks.
 
-### Option A — Short Manual Edit
+### Option A — Short Manual Edit (~45 lines)
 
-Open `lib/services/live_ai_service.dart` and complete the `TODO(workshop-step-1)` markers:
+Open `lib/services/live_ai_service.dart` and complete the two `TODO(workshop-step-1)` markers:
 
 #### 1. Connect the Live model and start audio streaming in `startSession()`
 
@@ -212,18 +212,6 @@ if (message is LiveServerContent) {
 }
 ```
 
-#### 3. Close the WebSocket cleanly without deadlocking in `stopSession()`
-
-```dart
-final cancelFuture = receiveSub?.cancel();
-try {
-  await session?.close();
-  await cancelFuture?.timeout(const Duration(seconds: 1));
-} catch (_) {}
-
-await _stopHardware();
-```
-
 ### Option B — AI Agent Prompt
 
 Copy and paste this prompt into your AI coding agent:
@@ -234,7 +222,6 @@ Implement Step 1 (1-on-1 Gemini Live voice + barge-in, NO tools yet) wherever th
 1. In startSession(), create a liveGenerativeModel via FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true) using 'gemini-3.8-live', ResponseModalities.audio, SpeechConfig(voiceName: 'Aoede', languageCode: 'en-US'), ActivityDetectionConfig(startSensitivity: Sensitivity.low, endSensitivity: Sensitivity.low, prefixPaddingMS: 300, silenceDurationMS: 2000), ActivityHandling.interrupt, TurnCoverage.onlyActivity, and systemInstruction: Content.system(kChefSystemPrompt).
 2. Connect the session, listen to session.receive(), initialize speaker.init(), stream 16kHz mic PCM chunks via session.sendAudioRealtime(InlineDataPart('audio/pcm', pcmBytes)), call onConnected?.call(), and send _initialGreetingPrompt via session.sendTextRealtime(...).
 3. In _handleServerResponse(), handle LiveServerContent: call await speaker.interrupt() on message.interrupted == true, and pass audio/* InlineDataPart bytes to speaker.enqueue(part.bytes).
-4. In stopSession(), cancel receiveSub synchronously, await session?.close() before awaiting cancelFuture with a 1s timeout, and call await _stopHardware().
 Run flutter analyze when done.
 ```
 
@@ -254,7 +241,7 @@ Run flutter analyze when done.
 </aside>
 
 ## Step 2: First Tool Call — Render a Cooking Step
-Duration: 17:00
+Duration: 15:00
 
 **Target checkpoint branch:** `step-2-first-tool`
 **Primary files:** `lib/services/chef_live_tools.dart`, `lib/services/live_ai_service.dart`, `lib/features/cooking_session/bloc/cooking_session_cubit.dart`
@@ -391,13 +378,17 @@ Run flutter analyze && flutter test when done.
 </aside>
 
 ## Step 3: Move into A2UI & Plug In the Full Catalog
-Duration: 26:00
+Duration: 20:00
 
 **Target checkpoint branch:** `step-3-a2ui`
-**Primary files:** `lib/a2ui/chef_catalog.dart`, `lib/a2ui/chef_message_processor.dart`, `lib/services/live_ai_service.dart`, `lib/features/cooking_session/bloc/cooking_session_cubit.dart`
+**Primary files:** `lib/a2ui/chef_catalog.dart`, `lib/a2ui/chef_message_processor.dart`, `lib/services/live_ai_service.dart`, `lib/features/cooking_session/bloc/cooking_session_cubit.dart` (1-line switch)
 
 ### Goal
-In Step 2, we hardcoded a single `CookingStepCard` inside `CookingSessionView`. That pattern doesn't scale once the AI needs to drive recipe carousels, interactive ingredient checklists, stacked technique spotlights, and completion cards. Now we move `CookingStepCard` into the **A2UI v1.0** `MessageProcessor` and plug in the full 5-component culinary catalog with **dual stacked surfaces** and **bidirectional touch-to-voice sync**.
+In Step 2, we hardcoded a single `CookingStepCard` inside `CookingSessionView`. That pattern doesn't scale once the AI needs to drive recipe carousels, interactive ingredient checklists, stacked technique spotlights, and completion cards. Now we move `CookingStepCard` into the **A2UI v1.0** `MessageProcessor` and unlock the full 5-component culinary catalog with **dual stacked surfaces** and **bidirectional touch-to-voice sync**.
+
+<aside class="positive">
+<strong>Pre-wired for speed (~60 lines total):</strong> The repetitive plumbing (<code>_upsertSingleComponent</code>, the other surface renderers, and <code>CookingSessionCubit</code>'s tool &amp; action routing) is already in place so you focus exclusively on the core A2UI concepts.
+</aside>
 
 ### Why Dual Surfaces Matter
 
@@ -408,11 +399,11 @@ In Step 2, we hardcoded a single `CookingStepCard` inside `CookingSessionView`. 
    - `main_recipe_surface`: Recipe Ideas → Ingredients Board → Cooking Step → Completion.
    - `spotlight_surface`: Stacks on top when the user asks a mid-recipe culinary question (`answer_culinary_question`) without deleting `main_recipe_surface` or losing your active step.
    - **In-place data updates**: `UpdateDataModelMessage` on path `/ingredients` toggles checkmarks instantaneously without recreating the surface.
-3. **Touch-to-Voice Sync** (`cooking_session_cubit.dart`):
+3. **Touch-to-Voice Sync** (`cooking_session_cubit.dart` — pre-wired):
    - **Local actions** (`toggle_ingredient`, `view_ingredients`, `reset_session`) update Cubit + A2UI immediately with zero network round-trip.
    - **Conversational actions** (`select_recipe`, `start_step_by_step`, `next_step`, `previous_step`, `ask_technique`, `return_to_recipe`, `finish_recipe`) forward a concise prompt via `_liveAiService.sendTextPrompt(prompt)` so Chef Gemini's voice stays in lockstep with your taps.
 
-### Option A — Short Manual Edit
+### Option A — Short Manual Edit (~60 lines)
 
 #### 1. Derive the hybrid catalog in `lib/a2ui/chef_catalog.dart` (`TODO(workshop-step-3)`)
 
@@ -437,27 +428,7 @@ CatalogImplementation buildChefCatalog() {
 }
 ```
 
-#### 2. Wire dual surfaces & in-place updates in `lib/a2ui/chef_message_processor.dart`
-
-- Move `CookingStepCard` into `main_recipe_surface` via `renderCookingStep(...)`:
-
-```dart
-void renderCookingStep({required String recipeTitle, required RecipeStepData step}) {
-  removeSpotlightIfAny();
-  _upsertSingleComponent(
-    surfaceId: mainSurfaceId,
-    component: const {
-      'id': 'active_step_card',
-      'component': 'CookingStepCard',
-      'recipeTitle': {'@path': '/recipeTitle'},
-      'step': {'@path': '/step'},
-    },
-    dataModel: {'recipeTitle': recipeTitle, 'step': step.toJson()},
-  );
-}
-```
-
-- Stack `spotlight_surface` without touching `main_recipe_surface`, dismiss it via `DeleteSurfaceMessage`, and update ingredient checkmarks in-place via `UpdateDataModelMessage`:
+#### 2. Wire the 4 core A2UI surface methods in `lib/a2ui/chef_message_processor.dart`
 
 ```dart
 void updateIngredientsDataModel(List<IngredientItem> ingredients) {
@@ -472,6 +443,42 @@ void updateIngredientsDataModel(List<IngredientItem> ingredients) {
   );
 }
 
+void renderCookingStep({required String recipeTitle, required RecipeStepData step}) {
+  removeSpotlightIfAny();
+  _upsertSingleComponent(
+    surfaceId: mainSurfaceId,
+    component: const {
+      'id': 'active_step_card',
+      'component': 'CookingStepCard',
+      'recipeTitle': {'@path': '/recipeTitle'},
+      'step': {'@path': '/step'},
+    },
+    dataModel: {'recipeTitle': recipeTitle, 'step': step.toJson()},
+  );
+}
+
+void renderTechniqueSpotlight({
+  required TechniqueSpotlightData spotlight,
+  required int pausedStepNumber,
+  required String pausedStepTitle,
+}) {
+  _upsertSingleComponent(
+    surfaceId: spotlightSurfaceId,
+    component: const {
+      'id': 'technique_spotlight_card',
+      'component': 'TechniqueSpotlightCard',
+      'spotlight': {'@path': '/spotlight'},
+      'pausedStepNumber': {'@path': '/pausedStepNumber'},
+      'pausedStepTitle': {'@path': '/pausedStepTitle'},
+    },
+    dataModel: {
+      'spotlight': spotlight.toJson(),
+      'pausedStepNumber': pausedStepNumber,
+      'pausedStepTitle': pausedStepTitle,
+    },
+  );
+}
+
 void removeSpotlightIfAny() {
   if (spotlightSurface == null) return;
   _processor.processMessages(
@@ -480,8 +487,6 @@ void removeSpotlightIfAny() {
   _bumpSurfaceVersion();
 }
 ```
-
-Complete `renderRecipeIdeas`, `renderIngredientsBoard`, `renderTechniqueSpotlight`, and `renderRecipeCompleted` following the same `_upsertSingleComponent(...)` pattern.
 
 #### 3. Register all 6 tools in `lib/services/live_ai_service.dart`
 
@@ -498,23 +503,35 @@ tools: [
 ],
 ```
 
-Update `_initialGreetingPrompt` so Chef Gemini calls `show_recipe_ideas` silently right after connecting.
+Update `_initialGreetingPrompt` so Chef Gemini calls `show_recipe_ideas` silently right after connecting:
 
-#### 4. Dispatch all 6 tools & touch-to-voice actions in `lib/features/cooking_session/bloc/cooking_session_cubit.dart`
+```dart
+const _initialGreetingPrompt =
+    'The user just pressed the play button to start cooking! '
+    'First, silently call `show_recipe_ideas` with 3 or 4 inspiring '
+    'dishes so the cards appear on screen immediately. '
+    'Then, once you receive the tool response, greet the user warmly in '
+    'English with a Portuguese accent ("Olá!") and ask what they want to '
+    'cook today.';
+```
 
-- Call `_messageProcessor.renderCookingStep(recipeTitle: title, step: step)` inside `_showCookingStep()`.
-- Dispatch all 6 tools in `_executeSingleTool()`.
-- Route `_messageProcessor.actions` in `_onUiAction()` — handling `toggle_ingredient`, `view_ingredients`, and `reset_session` locally, and forwarding conversational actions via `_promptForUiAction(action)` → `_liveAiService.sendTextPrompt(prompt)`.
+#### 4. Flip `CookingStepCard` into A2UI in `lib/features/cooking_session/bloc/cooking_session_cubit.dart`
+
+Add the single line at `TODO(workshop-step-3)` inside `_showCookingStep(...)`:
+
+```dart
+_messageProcessor.renderCookingStep(recipeTitle: title, step: step);
+```
 
 ### Option B — AI Agent Prompt
 
 ```text
 Read AGENTS.md, lib/a2ui/chef_catalog.dart, lib/a2ui/chef_message_processor.dart, lib/services/live_ai_service.dart, and lib/features/cooking_session/bloc/cooking_session_cubit.dart.
-Implement Step 3 (Move CookingStepCard into A2UI & Plug In Full Catalog) wherever there is a TODO(workshop-step-3) marker:
+Implement Step 3 (A2UI Dual Surfaces & Full Catalog) wherever there is a TODO(workshop-step-3) marker:
 1. In lib/a2ui/chef_catalog.dart, return CatalogImplementation from buildChefCatalog() by deriving basicCatalog() with chefCatalogId and adding all 5 component factory calls (recipeIdeaCarouselComponent(), ingredientsBoardComponent(), cookingStepCardComponent(), techniqueSpotlightCardComponent(), recipeCompletionCardComponent()).
-2. In lib/a2ui/chef_message_processor.dart, implement renderRecipeIdeas, renderIngredientsBoard, updateIngredientsDataModel (UpdateDataModelMessage on '/ingredients'), renderCookingStep, renderTechniqueSpotlight (on spotlightSurfaceId), removeSpotlightIfAny (DeleteSurfaceMessage), and renderRecipeCompleted.
+2. In lib/a2ui/chef_message_processor.dart, implement updateIngredientsDataModel (UpdateDataModelMessage on '/ingredients'), renderCookingStep (on mainSurfaceId), renderTechniqueSpotlight (on spotlightSurfaceId without deleting mainSurfaceId), and removeSpotlightIfAny (DeleteSurfaceMessage + _bumpSurfaceVersion()).
 3. In lib/services/live_ai_service.dart, register all 6 FunctionDeclaration tools from chef_live_tools.dart and update _initialGreetingPrompt to call show_recipe_ideas on startup.
-4. In lib/features/cooking_session/bloc/cooking_session_cubit.dart, call _messageProcessor.renderCookingStep(...) in _showCookingStep(), dispatch all 6 tools in _executeSingleTool(), and implement _onUiAction() + _promptForUiAction() for local vs conversational touch-to-voice sync.
+4. In lib/features/cooking_session/bloc/cooking_session_cubit.dart, call _messageProcessor.renderCookingStep(recipeTitle: title, step: step); inside _showCookingStep().
 Run flutter analyze && flutter test when done.
 ```
 
@@ -535,7 +552,7 @@ Run flutter analyze && flutter test when done.
 </aside>
 
 ## Step 4: Live Vision & Google Search Grounding
-Duration: 12:00
+Duration: 13:00
 
 **Target checkpoint branch:** `step-4-vision-grounding` • **Primary file:** `lib/services/live_ai_service.dart`
 
@@ -701,7 +718,7 @@ Run flutter analyze && flutter test when done.
 </aside>
 
 ## Wrap-Up & Production Tips
-Duration: 10:00
+Duration: 12:00
 
 Congratulations — you just built **Chef Gemini**, a real-time multimodal voice, vision, tool-calling, A2UI, and AI-image Flutter Web application!
 

@@ -1,4 +1,4 @@
-# Step 4 — Live Vision & Google Search Grounding (68–80 min)
+# Step 4 — Live Vision & Google Search Grounding (65–78 min)
 
 **Target checkpoint branch:** `step-4-vision-grounding`  
 **Primary file:** `lib/services/live_ai_service.dart`

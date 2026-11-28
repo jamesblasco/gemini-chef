@@ -21,13 +21,13 @@
 
 | Block | Time | Activity | Fast-Forward Trigger |
 |---|---|---|---|
-| **Intro & Setup** | 00–10 | Live demo of finished Chef Gemini (2 min). Everyone clones, checks out `step-0-starter`, saves `workshop.env.json` once, and runs in Chrome on `:8080`. | At **00:12**, anyone still fighting `flutter pub get` or SDK version pairs with a neighbor. |
-| **Step 1: 1-on-1 Live Voice** | 10–25 | Explain `LiveAiService`, `MicrophoneController`, `SpeakerController`, `ActivityHandling.interrupt`, and deadlock-free `stopSession()`. Pure 1-on-1 voice conversation (no tools yet). | At **00:25**, announce `git stash && git checkout step-1-live-voice`. |
-| **Step 2: First Tool Call** | 25–42 | Declare **one tool** (`show_recipe_step`), wire `LiveServerToolCall` → `sendToolResponses`, and see `CookingStepCard` render directly on screen! | At **00:42**, announce `git stash && git checkout step-2-first-tool`. |
-| **Step 3: Move into A2UI & Full Catalog** | 42–68 | Show why 1 hardcoded card doesn't scale: move `CookingStepCard` into `ChefMessageProcessor` + `buildChefCatalog()`, plug in the other 4 components & 5 tools, dual surfaces (`main_recipe_surface` + `spotlight_surface`), and touch-to-voice sync. | At **00:68**, announce `git checkout step-3-a2ui`. |
-| **Step 4: Vision & Grounding** | 68–80 | Wire `CameraController` → `sendVideoRealtime` JPEG frames and attach `Tool.googleSearch()` directly to `liveGenerativeModel`. | At **00:80**, wrap up (`git checkout step-4-vision-grounding`). |
+| **Intro & Setup** | 00–15 | Live demo of finished Chef Gemini (2 min). Everyone clones, checks out `step-0-starter`, saves `workshop.env.json` once, and runs in Chrome on `:8080`. Remind the room: **headphones on, or Mute + quick-prompt chips**, and press **Stop** when not testing. | At **00:15**, anyone still fighting `flutter pub get` or SDK version pairs with a neighbor. |
+| **Step 1: 1-on-1 Live Voice** | 15–30 | Explain `LiveAiService`, `MicrophoneController`, `SpeakerController`, `ActivityHandling.interrupt`, and point out the pre-wired deadlock-free `stopSession()`. Pure 1-on-1 voice conversation (~45 lines, no tools yet). | At **00:30**, announce `git stash && git checkout step-1-live-voice`. |
+| **Step 2: First Tool Call** | 30–45 | Declare **one tool** (`show_recipe_step`), wire `LiveServerToolCall` → `sendToolResponses`, and see `CookingStepCard` render directly on screen! | At **00:45**, announce `git stash && git checkout step-2-first-tool`. |
+| **Step 3: Move into A2UI & Full Catalog** | 45–65 | Show why 1 hardcoded card doesn't scale: derive `buildChefCatalog()`, implement the 4 core A2UI surface methods (`updateIngredientsDataModel`, `renderCookingStep`, `renderTechniqueSpotlight`, `removeSpotlightIfAny`), register all 6 tools, and flip the 1-line A2UI render call (~60 lines total). | At **00:65**, announce `git stash && git checkout step-3-a2ui`. |
+| **Step 4: Vision & Grounding** | 65–78 | Wire `CameraController` → `sendVideoRealtime` JPEG frames and attach `Tool.googleSearch()` directly to `liveGenerativeModel` (~18 lines). | At **00:78**, wrap up (`git checkout step-4-vision-grounding`). |
 | **Step 5 (Bonus): AI Images** | Bonus | Optional fast-finisher / take-home step: wire `ImageGenerationService` (`gemini-3.1-flash-lite-image`) so placeholders become live AI food photography. | Demo live during wrap-up (`git checkout step-5-complete`). |
-| **Wrap-Up & Q&A** | 80–90 | Production tips: App Check enforcement, `useLimitedUseAppCheckTokens: true`, revoking debug tokens, anti-double-speak (`alreadySpokeInTurn` / `voiceDirective`) for production Live API apps, Q&A. | Hard stop at **00:90**. |
+| **Wrap-Up & Q&A** | 78–90 | Live Step 5 demo + production tips: App Check enforcement, `useLimitedUseAppCheckTokens: true`, revoking debug tokens, anti-double-speak (`alreadySpokeInTurn` / `voiceDirective`), Q&A. | Hard stop at **00:90**. |
 
 ---
 
@@ -99,22 +99,22 @@ git checkout main
 - `lib/a2ui/chef_catalog.dart`:
   - Return `basicCatalog()` with `// TODO(workshop-step-3)`.
 - `lib/a2ui/chef_message_processor.dart`:
-  - Keep the class API intact, but make `renderRecipeIdeas`, `renderIngredientsBoard`, `updateIngredientsDataModel`, `renderCookingStep`, `renderTechniqueSpotlight`, `removeSpotlightIfAny`, and `renderRecipeCompleted` no-ops with `// TODO(workshop-step-3)`.
+  - Keep `_upsertSingleComponent`, `renderRecipeIdeas`, `renderIngredientsBoard`, and `renderRecipeCompleted` pre-wired; stub only the 4 core A2UI methods (`updateIngredientsDataModel`, `renderCookingStep`, `renderTechniqueSpotlight`, `removeSpotlightIfAny`) with `// TODO(workshop-step-3)`.
 - `lib/services/live_ai_service.dart`:
   - Keep **only** `Tool.functionDeclarations([showRecipeStep])` (mark remaining 5 tools with `// TODO(workshop-step-3)`).
   - Simplify `_initialGreetingPrompt` to greet the user and offer to guide them step-by-step using `show_recipe_step`.
 - `lib/features/cooking_session/bloc/cooking_session_cubit.dart`:
-  - Keep `'show_recipe_step'` working so `CookingSessionView` renders `CookingStepCard` directly!
-  - Stub the other 5 tool cases and `_onUiAction` / `_promptForUiAction` with `// TODO(workshop-step-3)`.
+  - Keep all tool handlers and `_onUiAction` pre-wired so Step 3 stays tiny; in `_showCookingStep()`, comment out `_messageProcessor.renderCookingStep(...)` with `// TODO(workshop-step-3)` so `CookingSessionView` renders `CookingStepCard` directly!
 
 #### Creating `step-1-live-voice` (remove Step 2 — First Tool Call)
 - `lib/services/live_ai_service.dart`:
   - Remove `tools: [...]` from `liveGenerativeModel(...)`, remove the `LiveServerToolCall` branch in `_handleServerResponse(...)`, and stub `sendToolResponses(...)` with `// TODO(workshop-step-2)`.
   - Simplify `_initialGreetingPrompt` to a warm 1-on-1 voice greeting.
 - `lib/features/cooking_session/bloc/cooking_session_cubit.dart`:
-  - Stub `_executeSingleTool(...)` with `// TODO(workshop-step-2)`.
+  - Stub `_executeToolCalls(...)` and `_executeSingleTool(...)` with `// TODO(workshop-step-2)`.
 
 #### Creating `step-0-starter` (remove Step 1 — 1-on-1 Live Voice & Barge-In)
 - `lib/services/live_ai_service.dart`:
-  - Stub `startSession()`, `_handleServerResponse()`, and `stopSession()` with `// TODO(workshop-step-1)`.
+  - Keep `stopSession()` and `_handleServerClosed()` pre-wired (deadlock-free shutdown is already implemented and commented to inspect).
+  - Stub `startSession()` and `_handleServerResponse()` with `// TODO(workshop-step-1)`.
   - In `startSession()`, call `onError?.call(message: 'Complete Step 1 (workshop/01-live-voice.md) to connect to Gemini Live!', returnToIdle: true)`.

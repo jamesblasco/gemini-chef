@@ -1,4 +1,4 @@
-# Step 0 — Environment Setup & Starter Tour (00–10 min)
+# Step 0 — Environment Setup & Starter Tour (00–15 min)
 
 **Checkpoint branch:** `step-0-starter`
 
