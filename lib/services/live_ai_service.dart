@@ -62,14 +62,8 @@ class LiveAiService {
             turnCoverage: TurnCoverage.onlyActivity,
           ),
         ),
-        tools: [
-          Tool.functionDeclarations([
-            showRecipeStep,
-            // TODO(workshop-step-3): Register the remaining 5 tools (`showRecipeIdeas`,
-            // `showIngredients`, `answerCulinaryQuestion`, `returnToRecipe`, `finishRecipe`).
-          ]),
-          // TODO(workshop-step-4): Attach `Tool.googleSearch()` for live web grounding.
-        ],
+        // TODO(workshop-step-2): Attach `tools: [Tool.functionDeclarations([showRecipeStep])]`.
+        // TODO(workshop-step-4): Attach `Tool.googleSearch()` for live web grounding.
         systemInstruction: Content.system(kChefSystemPrompt),
       );
       final session = await model.connect();
@@ -124,9 +118,7 @@ class LiveAiService {
   }
 
   Future<void> sendToolResponses(List<FunctionResponse> responses) async {
-    final session = _session;
-    if (session == null || responses.isEmpty) return;
-    await session.sendToolResponse(responses);
+    // TODO(workshop-step-2): Forward `responses` back to `_session?.sendToolResponse(responses)`.
   }
 
   Future<void> sendTextPrompt(String prompt, {bool interruptPlayback = true}) async {
@@ -163,10 +155,7 @@ class LiveAiService {
           speaker.enqueue(part.bytes);
         }
       }
-    } else if (message is LiveServerToolCall) {
-      final calls = message.functionCalls ?? const <FunctionCall>[];
-      if (calls.isEmpty) return;
-      await onToolCalls?.call(calls);
+      // TODO(workshop-step-2): Handle `LiveServerToolCall` and forward to `onToolCalls`.
     }
   }
 
@@ -195,6 +184,5 @@ class LiveAiService {
 // `show_recipe_ideas` on startup so the A2UI recipe carousel appears immediately.
 const _initialGreetingPrompt =
     'The user just pressed the play button to start cooking! '
-    'Greet the user warmly in English with a Portuguese accent ("Olá!"), '
-    'ask what they want to cook today, and offer to guide them step by step '
-    'using `show_recipe_step`.';
+    'Greet the user warmly in English with a Portuguese accent ("Olá!") '
+    'and ask what they want to cook today.';

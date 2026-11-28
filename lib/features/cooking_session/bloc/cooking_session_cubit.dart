@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:developer' as dev;
 
 import 'package:a2ui_core/a2ui_core.dart' show A2uiRendererAction;
+// ignore: unused_shown_name
 import 'package:firebase_ai/firebase_ai.dart' show FunctionCall, FunctionResponse;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -113,14 +114,12 @@ class CookingSessionCubit extends Cubit<CookingSessionState> {
   // ---------------------------------------------------------------------------
 
   Future<void> _executeToolCalls(List<FunctionCall> calls) async {
-    if (isClosed) return;
-    final responses = [
-      for (final call in calls)
-        FunctionResponse(call.name, _executeSingleTool(call.name, call.args), id: call.id),
-    ];
-    await _liveAiService.sendToolResponses(responses);
+    // TODO(workshop-step-2): Execute each `FunctionCall` via `_executeSingleTool`,
+    // wrap in `FunctionResponse(call.name, ..., id: call.id)`, and send back via
+    // `_liveAiService.sendToolResponses(responses)`.
   }
 
+  // ignore: unused_element
   Map<String, Object?> _executeSingleTool(String name, Map<String, Object?> args) {
     dev.log('CookingSessionCubit executing tool: $name');
     return switch (name) {
@@ -168,25 +167,10 @@ class CookingSessionCubit extends Cubit<CookingSessionState> {
   }
 
   Map<String, Object?> _showCookingStep(Map<String, Object?> args) {
-    final step = RecipeStepData.fromJson(Map<String, dynamic>.from(args));
-    final rawTitle = args['recipeTitle'] as String?;
-    final title = (rawTitle != null && rawTitle.trim().isNotEmpty)
-        ? rawTitle.trim()
-        : (state.activeRecipeTitle.isNotEmpty ? state.activeRecipeTitle : 'Chef Gemini Recipe');
-
-    _imageService.preloadImage(step.imageQuery, category: 'food');
-    // TODO(workshop-step-3): Move `CookingStepCard` into A2UI by calling:
-    // `_messageProcessor.renderCookingStep(recipeTitle: title, step: step);`
-    emit(
-      state.copyWith(
-        phase: CookingPhase.cookingStep,
-        activeRecipeTitle: title,
-        currentStep: step,
-        errorMessage: null,
-      ),
-    );
-
-    return {'status': 'rendered', 'stepNumber': step.stepNumber, 'totalSteps': step.totalSteps};
+    // TODO(workshop-step-2): Parse `RecipeStepData.fromJson(...)`, emit
+    // `CookingPhase.cookingStep` + `currentStep`, and return
+    // `{'status': 'rendered', 'stepNumber': step.stepNumber, 'totalSteps': step.totalSteps}`.
+    return {'status': 'not_implemented'};
   }
 
   Map<String, Object?> _showTechniqueSpotlight(Map<String, Object?> args) {
