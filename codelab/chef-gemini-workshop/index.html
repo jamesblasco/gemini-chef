@@ -594,41 +594,26 @@ Run flutter analyze &amp;&amp; flutter test when done.
 </aside>
 <p><strong>Target checkpoint branch: </strong><code>step-5-complete</code> (<code>main</code>) • <strong>Primary file: </strong><code>lib/services/image_generation_service.dart</code></p>
 <h2 is-upgraded>Goal</h2>
-<p>Upgrade Chef Gemini&#39;s culinary placeholders into live <strong>AI-generated food photography</strong> using Firebase AI Logic&#39;s <code>gemini-3.1-flash-lite-image</code> model — generating dish photos, ingredient thumbnails, step visuals, and technique illustrations on the fly with in-memory <code>ValueNotifier<ResolvedImage></code> caching and graceful quota fallback.</p>
-<h2 is-upgraded>Option A — Short Manual Edit</h2>
-<p>Open <code>lib/services/image_generation_service.dart</code> and complete the <code>TODO(workshop-step-5)</code> markers:</p>
-<h3 is-upgraded>1. Initialize the image model in <code>_getImageModel()</code></h3>
-<pre><code language="language-dart" class="language-dart">GenerativeModel? _getImageModel() {
-  if (_imageModel != null) return _imageModel;
-  if (Firebase.apps.isEmpty) return null;
-  _imageModel = FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(
+<p>Upgrade Chef Gemini&#39;s culinary placeholders into live <strong>AI-generated food photography</strong> using Firebase AI Logic&#39;s <code>gemini-3.1-flash-lite-image</code> model — generating dish photos, ingredient thumbnails, step visuals, and technique illustrations on the fly with in-memory <code>Future<Uint8List?></code> caching and graceful quota fallback.</p>
+<h2 is-upgraded>Option A — Short Manual Edit (~25 lines)</h2>
+<p>Open <code>lib/services/image_generation_service.dart</code> and implement <code>_generate()</code> at <code>TODO(workshop-step-5)</code>:</p>
+<pre><code language="language-dart" class="language-dart">Future&lt;Uint8List?&gt; _generate(String query, {required String category}) async {
+  if (_quotaExhausted || Firebase.apps.isEmpty) return null;
+
+  _model ??= FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(
     model: imageModelName,
     generationConfig: GenerationConfig(
       responseModalities: [ResponseModalities.image, ResponseModalities.text],
     ),
   );
-  return _imageModel;
-}
-</code></pre>
-<h3 is-upgraded>2. Generate images with quota protection in <code>_callImageModel()</code></h3>
-<pre><code language="language-dart" class="language-dart">Future&lt;ResolvedImage?&gt; _callImageModel(String query, {required String category}) async {
-  if (_quotaExhausted) return null;
-  final model = _getImageModel();
-  if (model == null) return null;
 
   try {
     final prompt = buildImagePrompt(query, category: category);
-    final response = await model.generateContent([Content.text(prompt)]);
-    final inlinePart = response.inlineDataParts
-        .where((part) =&gt; part.mimeType.startsWith(&#39;image/&#39;))
+    final response = await _model!.generateContent([Content.text(prompt)]);
+    final part = response.inlineDataParts
+        .where((p) =&gt; p.mimeType.startsWith(&#39;image/&#39;))
         .firstOrNull;
-    if (inlinePart != null &amp;&amp; inlinePart.bytes.isNotEmpty) {
-      return ResolvedImage(
-        query: query,
-        source: ResolvedImageSource.aiGenerated,
-        bytes: inlinePart.bytes,
-      );
-    }
+    return (part != null &amp;&amp; part.bytes.isNotEmpty) ? part.bytes : null;
   } catch (e, st) {
     final msg = e.toString();
     if (msg.contains(&#39;limit: 0&#39;) ||
@@ -638,15 +623,15 @@ Run flutter analyze &amp;&amp; flutter test when done.
       _quotaExhausted = true;
     }
     dev.log(&#39;AI image generation failed for &#34;$query&#34;&#39;, error: e, stackTrace: st);
+    return null;
   }
-  return null;
 }
 </code></pre>
 <h2 is-upgraded>Option B — AI Agent Prompt</h2>
 <pre><code language="language-text" class="language-text">Read AGENTS.md and lib/services/image_generation_service.dart.
-Implement Step 5 (Bonus — AI Image Generation) wherever there is a TODO(workshop-step-5) marker in lib/services/image_generation_service.dart:
-1. In _getImageModel(), initialize a GenerativeModel via FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(model: imageModelName, generationConfig: GenerationConfig(responseModalities: [ResponseModalities.image, ResponseModalities.text])).
-2. In _callImageModel(), build the prompt via buildImagePrompt(query, category: category), call model.generateContent([Content.text(prompt)]), extract the first image/* InlineDataPart, and return ResolvedImage(query: query, source: ResolvedImageSource.aiGenerated, bytes: inlinePart.bytes).
+Implement Step 5 (Bonus — AI Image Generation) at TODO(workshop-step-5) inside _generate() in lib/services/image_generation_service.dart:
+1. Lazily initialize _model via FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(model: imageModelName, generationConfig: GenerationConfig(responseModalities: [ResponseModalities.image, ResponseModalities.text])).
+2. Build the prompt with buildImagePrompt(query, category: category), call _model!.generateContent([Content.text(prompt)]), and return the first image/* InlineDataPart bytes (or null).
 3. Guard against quota errors (RESOURCE_EXHAUSTED, limit: 0, quota, no longer available) by setting _quotaExhausted = true and returning null.
 Run flutter analyze &amp;&amp; flutter test when done.
 </code></pre>

@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:chef_gemini/models/cooking_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -47,17 +45,6 @@ void main() {
       expect(spotlight.techniqueName, 'Julienne Cut');
       expect(spotlight.whyBetterForRecipe, 'Cooks evenly.');
       expect(spotlight.steps, hasLength(3));
-    });
-
-    test('ResolvedImage.hasVisual reflects non-empty bytes', () {
-      expect(const ResolvedImage.loading('cod').hasVisual, isFalse);
-      expect(const ResolvedImage.unavailable('cod').hasVisual, isFalse);
-      final ok = ResolvedImage(
-        query: 'cod',
-        source: ResolvedImageSource.aiGenerated,
-        bytes: Uint8List.fromList([1, 2, 3]),
-      );
-      expect(ok.hasVisual, isTrue);
     });
   });
 }

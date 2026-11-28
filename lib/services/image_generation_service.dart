@@ -5,85 +5,28 @@ import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 
-import '../models/resolved_image.dart';
-
 /// Generates and caches culinary images using Firebase AI Logic
 /// (`gemini-3.1-flash-lite-image`).
 class ImageGenerationService {
   ImageGenerationService({this.imageModelName = 'gemini-3.1-flash-lite-image'});
 
   final String imageModelName;
-
-  final Map<String, ValueNotifier<ResolvedImage>> _cache = {};
-  final Map<String, Future<ResolvedImage>> _inflight = {};
-  GenerativeModel? _imageModel;
+  final Map<String, Future<Uint8List?>> _cache = {};
+  GenerativeModel? _model;
   bool _quotaExhausted = false;
 
-  bool get isQuotaExhausted => _quotaExhausted;
-
-  String _cacheKey(String query, String category) =>
-      '${category.toLowerCase()}::${query.trim().toLowerCase()}';
-
-  /// Returns a cached [ValueListenable] for [query] and starts AI image
-  /// generation asynchronously if not yet resolved.
-  ValueListenable<ResolvedImage> watchImage(String query, {String category = 'food'}) {
+  /// Returns a cached [Future] of PNG/JPEG bytes for [query], starting
+  /// generation once per `(category, query)` pair.
+  Future<Uint8List?> getImage(String query, {String category = 'food'}) {
     final trimmed = query.trim();
-    final key = _cacheKey(trimmed, category);
-    final notifier = _cache.putIfAbsent(
-      key,
-      () => ValueNotifier<ResolvedImage>(ResolvedImage.loading(trimmed)),
-    );
-    if (notifier.value.source == ResolvedImageSource.loading && trimmed.isNotEmpty) {
-      unawaited(generateImage(trimmed, category: category));
-    }
-    return notifier;
+    if (trimmed.isEmpty) return Future.value(null);
+    final key = '${category.toLowerCase()}::${trimmed.toLowerCase()}';
+    return _cache.putIfAbsent(key, () => _generate(trimmed, category: category));
   }
 
-  /// Triggers background generation/caching for a culinary [query].
+  /// Warms the cache in the background for a culinary [query].
   void preloadImage(String query, {required String category}) {
-    watchImage(query, category: category);
-  }
-
-  /// Generates a culinary image for [query] using `gemini-3.1-flash-lite-image`.
-  Future<ResolvedImage> generateImage(String query, {String category = 'food'}) {
-    final trimmed = query.trim();
-    if (trimmed.isEmpty) {
-      return Future.value(const ResolvedImage.unavailable(''));
-    }
-
-    final key = _cacheKey(trimmed, category);
-    final notifier = _cache.putIfAbsent(
-      key,
-      () => ValueNotifier<ResolvedImage>(ResolvedImage.loading(trimmed)),
-    );
-
-    if (notifier.value.source != ResolvedImageSource.loading &&
-        notifier.value.source != ResolvedImageSource.unavailable) {
-      return Future.value(notifier.value);
-    }
-
-    return _inflight.putIfAbsent(key, () async {
-      try {
-        final generated = await _callImageModel(trimmed, category: category);
-        final result = generated ?? ResolvedImage.unavailable(trimmed);
-        notifier.value = result;
-        return result;
-      } finally {
-        _inflight.remove(key);
-      }
-    });
-  }
-
-  GenerativeModel? _getImageModel() {
-    if (_imageModel != null) return _imageModel;
-    if (Firebase.apps.isEmpty) return null;
-    _imageModel = FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(
-      model: imageModelName,
-      generationConfig: GenerationConfig(
-        responseModalities: [ResponseModalities.image, ResponseModalities.text],
-      ),
-    );
-    return _imageModel;
+    unawaited(getImage(query, category: category));
   }
 
   @visibleForTesting
@@ -109,24 +52,23 @@ class ImageGenerationService {
     };
   }
 
-  Future<ResolvedImage?> _callImageModel(String query, {required String category}) async {
-    if (_quotaExhausted) return null;
-    final model = _getImageModel();
-    if (model == null) return null;
+  Future<Uint8List?> _generate(String query, {required String category}) async {
+    if (_quotaExhausted || Firebase.apps.isEmpty) return null;
+
+    _model ??= FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(
+      model: imageModelName,
+      generationConfig: GenerationConfig(
+        responseModalities: [ResponseModalities.image, ResponseModalities.text],
+      ),
+    );
 
     try {
       final prompt = buildImagePrompt(query, category: category);
-      final response = await model.generateContent([Content.text(prompt)]);
-      final inlinePart = response.inlineDataParts
-          .where((part) => part.mimeType.startsWith('image/'))
+      final response = await _model!.generateContent([Content.text(prompt)]);
+      final part = response.inlineDataParts
+          .where((p) => p.mimeType.startsWith('image/'))
           .firstOrNull;
-      if (inlinePart != null && inlinePart.bytes.isNotEmpty) {
-        return ResolvedImage(
-          query: query,
-          source: ResolvedImageSource.aiGenerated,
-          bytes: inlinePart.bytes,
-        );
-      }
+      return (part != null && part.bytes.isNotEmpty) ? part.bytes : null;
     } catch (e, st) {
       final msg = e.toString();
       if (msg.contains('limit: 0') ||
@@ -136,15 +78,9 @@ class ImageGenerationService {
         _quotaExhausted = true;
       }
       dev.log('AI image generation failed for "$query"', error: e, stackTrace: st);
+      return null;
     }
-    return null;
   }
 
-  void dispose() {
-    for (final notifier in _cache.values) {
-      notifier.dispose();
-    }
-    _cache.clear();
-    _inflight.clear();
-  }
+  void dispose() => _cache.clear();
 }

@@ -1,4 +1,3 @@
-import 'package:chef_gemini/models/resolved_image.dart';
 import 'package:chef_gemini/services/image_generation_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,13 +18,10 @@ void main() {
       );
     });
 
-    test('returns unavailable when query is empty or Firebase is uninitialized', () async {
+    test('returns null when query is empty or Firebase is uninitialized', () async {
       final service = ImageGenerationService();
-      final empty = await service.generateImage('   ');
-      expect(empty.source, ResolvedImageSource.unavailable);
-
-      final uninitialized = await service.generateImage('Bacalhau no Forno');
-      expect(uninitialized.source, ResolvedImageSource.unavailable);
+      expect(await service.getImage('   '), isNull);
+      expect(await service.getImage('Bacalhau no Forno'), isNull);
       service.dispose();
     });
   });

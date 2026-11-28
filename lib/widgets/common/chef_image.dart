@@ -1,15 +1,14 @@
-import 'package:flutter/foundation.dart';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../models/resolved_image.dart';
 import '../../services/image_generation_service.dart';
 import '../../theme/chef_theme.dart';
 
 /// Displays an AI-generated culinary image from [ImageGenerationService],
-/// showing a styled culinary placeholder while generating or when unavailable
-/// (e.g. before Step 5 is wired).
-class ChefImage extends StatefulWidget {
+/// falling back to a styled culinary placeholder while loading or unavailable.
+class ChefImage extends StatelessWidget {
   const ChefImage({
     super.key,
     required this.query,
@@ -29,20 +28,8 @@ class ChefImage extends StatefulWidget {
   final BoxFit fit;
   final ImageGenerationService? imageService;
 
-  @override
-  State<ChefImage> createState() => _ChefImageState();
-}
-
-class _ChefImageState extends State<ChefImage> {
-  static final ValueNotifier<ResolvedImage> _unavailableFallback = ValueNotifier<ResolvedImage>(
-    const ResolvedImage.unavailable(''),
-  );
-
-  ImageGenerationService? _service;
-  ValueListenable<ResolvedImage> _listenable = _unavailableFallback;
-
-  ImageGenerationService? _resolveService() {
-    if (widget.imageService != null) return widget.imageService;
+  ImageGenerationService? _resolveService(BuildContext context) {
+    if (imageService != null) return imageService;
     try {
       return context.read<ImageGenerationService>();
     } catch (_) {
@@ -50,57 +37,33 @@ class _ChefImageState extends State<ChefImage> {
     }
   }
 
-  void _bindImage() {
-    final service = _resolveService();
-    _service = service;
-    _listenable = service != null
-        ? service.watchImage(widget.query, category: widget.category)
-        : _unavailableFallback;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final next = _resolveService();
-    if (_service != next || identical(_listenable, _unavailableFallback)) {
-      _bindImage();
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant ChefImage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.query != widget.query ||
-        oldWidget.category != widget.category ||
-        oldWidget.imageService != widget.imageService) {
-      _bindImage();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    final service = _resolveService(context);
+    final placeholder = _Placeholder(category: category, label: query);
+
     return ClipRRect(
-      borderRadius: widget.borderRadius,
+      borderRadius: borderRadius,
       child: SizedBox(
-        height: widget.height,
-        width: widget.width,
-        child: ValueListenableBuilder<ResolvedImage>(
-          valueListenable: _listenable,
-          builder: (context, resolved, _) {
-            if (resolved.hasVisual) {
-              return Image.memory(
-                resolved.bytes!,
-                fit: widget.fit,
-                width: widget.width,
-                height: widget.height,
-                gaplessPlayback: true,
-                errorBuilder: (_, _, _) =>
-                    _Placeholder(category: widget.category, label: widget.query),
-              );
-            }
-            return _Placeholder(category: widget.category, label: widget.query);
-          },
-        ),
+        height: height,
+        width: width,
+        child: service == null
+            ? placeholder
+            : FutureBuilder<Uint8List?>(
+                future: service.getImage(query, category: category),
+                builder: (context, snapshot) {
+                  final bytes = snapshot.data;
+                  if (bytes == null || bytes.isEmpty) return placeholder;
+                  return Image.memory(
+                    bytes,
+                    fit: fit,
+                    width: width,
+                    height: height,
+                    gaplessPlayback: true,
+                    errorBuilder: (_, _, _) => placeholder,
+                  );
+                },
+              ),
       ),
     );
   }

@@ -14,37 +14,15 @@ class FakeImageGenerationService extends ImageGenerationService {
 
   final Uint8List? cannedBytes;
   final List<String> preloadedQueries = [];
-  final Map<String, ValueNotifier<ResolvedImage>> _fakeNotifiers = {};
 
   @override
-  ValueListenable<ResolvedImage> watchImage(String query, {String category = 'food'}) {
-    final trimmed = query.trim();
-    return _fakeNotifiers.putIfAbsent('$category::$trimmed', () {
-      if (cannedBytes != null && cannedBytes!.isNotEmpty) {
-        return ValueNotifier(
-          ResolvedImage(
-            query: trimmed,
-            source: ResolvedImageSource.aiGenerated,
-            bytes: cannedBytes,
-          ),
-        );
-      }
-      return ValueNotifier(ResolvedImage.unavailable(trimmed));
-    });
+  Future<Uint8List?> getImage(String query, {String category = 'food'}) {
+    return Future.value(cannedBytes);
   }
 
   @override
   void preloadImage(String query, {required String category}) {
     preloadedQueries.add('$category::$query');
-  }
-
-  @override
-  void dispose() {
-    for (final n in _fakeNotifiers.values) {
-      n.dispose();
-    }
-    _fakeNotifiers.clear();
-    super.dispose();
   }
 }
 

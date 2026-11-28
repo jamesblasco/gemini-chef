@@ -5,48 +5,55 @@
 
 ## Goal
 
-Upgrade Chef Gemini's styled culinary placeholders into live **AI-generated food photography** using Firebase AI Logic's `gemini-3.1-flash-lite-image` model — generating dish photos, ingredient thumbnails, step visuals, and technique illustrations on the fly with in-memory caching.
+Upgrade Chef Gemini's styled culinary placeholders into live **AI-generated food photography** using Firebase AI Logic's `gemini-3.1-flash-lite-image` model — generating dish photos, ingredient thumbnails, step visuals, and technique illustrations on the fly with `Future<Uint8List?>` caching.
 
 ---
 
-## Option A — Short Manual Edit
+## Option A — Short Manual Edit (~25 lines)
 
-Open `lib/services/image_generation_service.dart` and fill in the `TODO(workshop-step-5)` markers:
+Open `lib/services/image_generation_service.dart` and implement `_generate()` at `TODO(workshop-step-5)`:
 
-1. In `_getImageModel()`:
-   ```dart
-   _imageModel = FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(
-     model: imageModelName,
-     generationConfig: GenerationConfig(
-       responseModalities: [ResponseModalities.image, ResponseModalities.text],
-     ),
-   );
-   ```
-2. In `_callImageModel()`:
-   ```dart
-   final prompt = buildImagePrompt(query, category: category);
-   final response = await model.generateContent([Content.text(prompt)]);
-   final inlinePart = response.inlineDataParts
-       .where((part) => part.mimeType.startsWith('image/'))
-       .firstOrNull;
-   if (inlinePart != null && inlinePart.bytes.isNotEmpty) {
-     return ResolvedImage(
-       query: query,
-       source: ResolvedImageSource.aiGenerated,
-       bytes: inlinePart.bytes,
-     );
-   }
-   ```
+```dart
+Future<Uint8List?> _generate(String query, {required String category}) async {
+  if (_quotaExhausted || Firebase.apps.isEmpty) return null;
+
+  _model ??= FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(
+    model: imageModelName,
+    generationConfig: GenerationConfig(
+      responseModalities: [ResponseModalities.image, ResponseModalities.text],
+    ),
+  );
+
+  try {
+    final prompt = buildImagePrompt(query, category: category);
+    final response = await _model!.generateContent([Content.text(prompt)]);
+    final part = response.inlineDataParts
+        .where((p) => p.mimeType.startsWith('image/'))
+        .firstOrNull;
+    return (part != null && part.bytes.isNotEmpty) ? part.bytes : null;
+  } catch (e, st) {
+    final msg = e.toString();
+    if (msg.contains('limit: 0') ||
+        msg.contains('RESOURCE_EXHAUSTED') ||
+        msg.contains('quota') ||
+        msg.contains('no longer available')) {
+      _quotaExhausted = true;
+    }
+    dev.log('AI image generation failed for "$query"', error: e, stackTrace: st);
+    return null;
+  }
+}
+```
 
 ---
 
 ## Option B — AI Agent Prompt
 
 > Read `AGENTS.md` and `lib/services/image_generation_service.dart`.
-> Implement Step 5 (Bonus — AI Image Generation) wherever there is a `TODO(workshop-step-5)` marker in `lib/services/image_generation_service.dart`:
-> 1. In `_getImageModel()`, initialize a `GenerativeModel` via `FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(model: imageModelName, generationConfig: GenerationConfig(responseModalities: [ResponseModalities.image, ResponseModalities.text]))`.
-> 2. In `_callImageModel()`, build the prompt via `buildImagePrompt(query, category: category)`, call `model.generateContent([Content.text(prompt)])`, extract the first `image/*` `InlineDataPart`, and return `ResolvedImage(query: query, source: ResolvedImageSource.aiGenerated, bytes: inlinePart.bytes)`.
-> 3. Guard against quota errors (`RESOURCE_EXHAUSTED`, `limit: 0`, `quota`) by setting `_quotaExhausted = true` and returning `null`.
+> Implement Step 5 (Bonus — AI Image Generation) at `TODO(workshop-step-5)` inside `_generate()` in `lib/services/image_generation_service.dart`:
+> 1. Lazily initialize `_model` via `FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).generativeModel(model: imageModelName, generationConfig: GenerationConfig(responseModalities: [ResponseModalities.image, ResponseModalities.text]))`.
+> 2. Build the prompt with `buildImagePrompt(query, category: category)`, call `_model!.generateContent([Content.text(prompt)])`, and return the first `image/*` `InlineDataPart` bytes (or `null`).
+> 3. Guard against quota errors (`RESOURCE_EXHAUSTED`, `limit: 0`, `quota`, `no longer available`) by setting `_quotaExhausted = true` and returning `null`.
 > Run `flutter analyze && flutter test` when done.
 
 ---

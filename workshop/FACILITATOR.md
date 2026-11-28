@@ -88,7 +88,7 @@ git checkout main
 
 #### Creating `step-4-vision-grounding` (remove Bonus Step 5 — AI Image Generation)
 - `lib/services/image_generation_service.dart`:
-  - Stub `_getImageModel()` and `_callImageModel(...)` to return `null` with `// TODO(workshop-step-5)` so all cards render clean culinary placeholders.
+  - Stub `_generate(...)` to return `null` with `// TODO(workshop-step-5)` so all cards render clean culinary placeholders.
 
 #### Creating `step-3-a2ui` (remove Step 4 — Live Vision & Search Grounding)
 - `lib/services/live_ai_service.dart`:
