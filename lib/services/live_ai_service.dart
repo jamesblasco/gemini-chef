@@ -4,6 +4,7 @@ import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/foundation.dart';
 
 import 'camera_controller.dart';
+// ignore: unused_import
 import 'chef_live_tools.dart';
 import 'microphone_controller.dart';
 import 'speaker_controller.dart';
@@ -46,48 +47,15 @@ class LiveAiService {
     onConnecting?.call();
 
     try {
-      final model = FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true).liveGenerativeModel(
-        model: 'gemini-3.8-live',
-        liveGenerationConfig: LiveGenerationConfig(
-          responseModalities: [ResponseModalities.audio],
-          speechConfig: SpeechConfig(voiceName: 'Aoede', languageCode: 'en-US'),
-          realtimeInputConfig: RealtimeInputConfig(
-            automaticActivityDetection: ActivityDetectionConfig(
-              startSensitivity: Sensitivity.low,
-              endSensitivity: Sensitivity.low,
-              prefixPaddingMS: 300,
-              silenceDurationMS: 2000,
-            ),
-            activityHandling: ActivityHandling.interrupt,
-            turnCoverage: TurnCoverage.onlyActivity,
-          ),
-        ),
-        // TODO(workshop-step-2): Attach `tools: [Tool.functionDeclarations([showRecipeStep])]`.
-        // TODO(workshop-step-4): Attach `Tool.googleSearch()` for live web grounding.
-        systemInstruction: Content.system(kChefSystemPrompt),
+      // TODO(workshop-step-1): Create `liveGenerativeModel` (`gemini-3.8-live`) via
+      // `FirebaseAI.googleAI(useLimitedUseAppCheckTokens: true)`, call `model.connect()`,
+      // listen to `session.receive().listen(_handleServerResponse, ...)`,
+      // start `speaker.init()` & `microphone.start(...)`, call `onConnected?.call()`,
+      // and send `_initialGreetingPrompt` with `session.sendTextRealtime(...)`.
+      onError?.call(
+        message: 'Complete Step 1 (workshop/01-live-voice.md) to connect to Gemini Live!',
+        returnToIdle: true,
       );
-      final session = await model.connect();
-      _session = session;
-      _receiveSub = session.receive().listen(
-        _handleServerResponse,
-        onError: (Object error, StackTrace _) {
-          onError?.call(
-            message: 'Could not start Chef Gemini live session: $error',
-            returnToIdle: false,
-          );
-        },
-        onDone: _handleServerClosed,
-      );
-
-      await speaker.init();
-      await microphone.start((pcmBytes) {
-        final activeSession = _session;
-        if (activeSession == null) return;
-        unawaited(activeSession.sendAudioRealtime(InlineDataPart('audio/pcm', pcmBytes)));
-      });
-
-      onConnected?.call();
-      await session.sendTextRealtime(_initialGreetingPrompt);
     } catch (e) {
       await stopSession();
       onError?.call(message: 'Could not start Chef Gemini live session: $e', returnToIdle: true);
@@ -142,23 +110,15 @@ class LiveAiService {
     return 'Camera vision not wired yet (Step 4)';
   }
 
+  // ignore: unused_element
   Future<void> _handleServerResponse(LiveServerResponse response) async {
-    final message = response.message;
-    if (message is LiveServerContent) {
-      if (message.interrupted == true) {
-        await speaker.interrupt();
-      }
-
-      final parts = message.modelTurn?.parts ?? const <Part>[];
-      for (final part in parts) {
-        if (part is InlineDataPart && part.mimeType.startsWith('audio/')) {
-          speaker.enqueue(part.bytes);
-        }
-      }
-      // TODO(workshop-step-2): Handle `LiveServerToolCall` and forward to `onToolCalls`.
-    }
+    // TODO(workshop-step-1): Handle `LiveServerContent`:
+    // - If `message.interrupted == true`, call `await speaker.interrupt()`.
+    // - For each `InlineDataPart` with `mimeType.startsWith('audio/')`, call `speaker.enqueue(part.bytes)`.
+    // TODO(workshop-step-2): Handle `LiveServerToolCall` and forward to `onToolCalls`.
   }
 
+  // ignore: unused_element
   Future<void> _handleServerClosed() async {
     if (_session == null) return;
     _session = null;
@@ -182,6 +142,7 @@ class LiveAiService {
 
 // TODO(workshop-step-3): Update `_initialGreetingPrompt` to silently call
 // `show_recipe_ideas` on startup so the A2UI recipe carousel appears immediately.
+// ignore: unused_element
 const _initialGreetingPrompt =
     'The user just pressed the play button to start cooking! '
     'Greet the user warmly in English with a Portuguese accent ("Olá!") '
